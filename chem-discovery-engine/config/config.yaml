@@ -1,0 +1,88 @@
+# Chemistry Discovery Engine Configuration
+
+# LLM Configuration
+llm:
+  provider: "openai"  # or "anthropic", "local"
+  model: "gpt-4-turbo-preview"
+  temperature: 0.1
+  max_tokens: 4096
+  timeout: 60
+  
+# Safety Configuration (CRITICAL - do not disable in production)
+safety:
+  strict_mode: true
+  region: "global"  # affects which regulations are enforced
+  blocked_compounds:
+    - "sarin"
+    - "soman"
+    - "vx"
+    - "mustard gas"
+  custom_patterns: []
+  audit_logging: true
+  
+# Simulation Configuration
+simulation:
+  default_method: "mace"  # mace, chgnet, alignn, pyscf_dft
+  max_workers: 4
+  timeout: 3600  # seconds per calculation
+  cache_results: true
+  
+# Knowledge Graph Configuration
+knowledge_graph:
+  pubchem:
+    enabled: true
+    rate_limit: 10  # requests per second
+  chembl:
+    enabled: true
+    api_key: "${CHEMBL_API_KEY}"  # set via environment variable
+  neo4j:
+    enabled: false
+    uri: "bolt://localhost:7687"
+    user: "neo4j"
+    password: "${NEO4J_PASSWORD}"
+  materials_project:
+    enabled: true
+    api_key: "${MP_API_KEY}"
+
+# Verification Configuration
+verification:
+  strict_mode: true
+  methods:
+    - property_based
+    - cross_validation
+    - uncertainty_quantification
+    - llm_judge
+  benchmark_thresholds:
+    formation_energy: 0.05  # eV/atom
+    band_gap: 0.3  # eV
+    solubility: 0.7  # log(mol/L) RMSE
+    
+# Orchestration Configuration
+orchestration:
+  max_iterations: 10
+  parallel_agents: true
+  checkpoint_interval: 5  # save state every N steps
+  
+# Logging and Monitoring
+logging:
+  level: "INFO"
+  format: "json"  # json or text
+  output: "stdout"
+  file_path: "/var/log/chem-discovery/engine.log"
+  
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+  tracing:
+    enabled: true
+    backend: "jaeger"  # or "zipkin"
+
+# Dev/Prod Separation
+environment: "development"  # development, staging, production
+
+production_overrides:
+  safety.strict_mode: true
+  simulation.max_workers: 32
+  logging.level: "WARNING"
+  monitoring.prometheus.enabled: true
